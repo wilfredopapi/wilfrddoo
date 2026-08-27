@@ -1,0 +1,395 @@
+local Players=game:GetService("Players")
+
+local RunService=game:GetService("RunService")
+
+local UIS=game:GetService("UserInputService")
+
+local LP=Players.LocalPlayer
+
+local Cam=workspace.CurrentCamera
+
+local CFG={ESP=false,Aim=false,Noclip=false,InfJump=false,Speed=16,FOV=120}
+
+local gui=Instance.new("ScreenGui",LP:WaitForChild("PlayerGui"))
+
+gui.Name="WilfredoMenu"
+
+gui.ResetOnSpawn=false
+
+local frame=Instance.new("Frame",gui)
+
+frame.Size=UDim2.fromOffset(260,330)
+
+frame.Position=UDim2.new(.5,-130,.5,-165)
+
+frame.BackgroundColor3=Color3.fromRGB(25,25,25)
+
+frame.Active=true
+
+frame.Draggable=true
+
+local title=Instance.new("TextLabel",frame)
+
+title.Size=UDim2.new(1,-45,0,45)
+
+title.Text="WILFREDO"
+
+title.TextSize=22
+
+title.TextColor3=Color3.new(1,1,1)
+
+title.BackgroundTransparency=1
+
+local close=Instance.new("TextButton",frame)
+
+close.Size=UDim2.fromOffset(35,35)
+
+close.Position=UDim2.new(1,-40,0,5)
+
+close.Text="X"
+
+close.TextSize=18
+
+close.TextColor3=Color3.new(1,1,1)
+
+close.BackgroundColor3=Color3.fromRGB(45,45,45)
+
+local open=Instance.new("TextButton",gui)
+
+open.Size=UDim2.fromOffset(110,40)
+
+open.Position=UDim2.new(0,20,.5,-20)
+
+open.Text="WILFREDO"
+
+open.TextSize=16
+
+open.TextColor3=Color3.new(1,1,1)
+
+open.BackgroundColor3=Color3.fromRGB(25,25,25)
+
+open.Active=true
+
+open.Draggable=true
+
+open.Visible=false
+
+close.MouseButton1Click:Connect(function()
+
+ frame.Visible=false
+
+ open.Visible=true
+
+end)
+
+open.MouseButton1Click:Connect(function()
+
+ frame.Visible=true
+
+ open.Visible=false
+
+end)
+
+local function button(text,y,fn)
+
+ local b=Instance.new("TextButton",frame)
+
+ b.Size=UDim2.new(1,-20,0,38)
+
+ b.Position=UDim2.fromOffset(10,y)
+
+ b.Text=text
+
+ b.TextSize=16
+
+ b.TextColor3=Color3.new(1,1,1)
+
+ b.BackgroundColor3=Color3.fromRGB(45,45,45)
+
+ b.MouseButton1Click:Connect(function() fn(b) end)
+
+ return b
+
+end
+
+button("ESP: OFF",55,function(b)
+
+ CFG.ESP=not CFG.ESP
+
+ b.Text="ESP: "..(CFG.ESP and "ON" or "OFF")
+
+end)
+
+button("Aimbot: OFF",100,function(b)
+
+ CFG.Aim=not CFG.Aim
+
+ b.Text="Aimbot: "..(CFG.Aim and "ON" or "OFF")
+
+end)
+
+button("Noclip: OFF",145,function(b)
+
+ CFG.Noclip=not CFG.Noclip
+
+ b.Text="Noclip: "..(CFG.Noclip and "ON" or "OFF")
+
+end)
+
+button("Infinite Jump: OFF",190,function(b)
+
+ CFG.InfJump=not CFG.InfJump
+
+ b.Text="Infinite Jump: "..(CFG.InfJump and "ON" or "OFF")
+
+end)
+
+local speed=button("WalkSpeed: 16",235,function()end)
+
+local box=Instance.new("TextBox",frame)
+
+box.Size=UDim2.new(1,-20,0,35)
+
+box.Position=UDim2.fromOffset(10,280)
+
+box.PlaceholderText="Speed 0-200"
+
+box.Text=""
+
+box.TextSize=15
+
+box.BackgroundColor3=Color3.fromRGB(40,40,40)
+
+box.TextColor3=Color3.new(1,1,1)
+
+box.FocusLost:Connect(function()
+
+ local n=tonumber(box.Text)
+
+ if n then
+
+  CFG.Speed=math.clamp(n,0,200)
+
+  speed.Text="WalkSpeed: "..CFG.Speed
+
+ end
+
+end)
+
+-- FOV VERDE
+
+local FOV=Instance.new("Frame",gui)
+
+FOV.Name="GreenFOV"
+
+FOV.Size=UDim2.fromOffset(CFG.FOV*2,CFG.FOV*2)
+
+FOV.AnchorPoint=Vector2.new(.5,.5)
+
+FOV.Position=UDim2.fromScale(.5,.5)
+
+FOV.BackgroundTransparency=1
+
+FOV.Visible=false
+
+local corner=Instance.new("UICorner",FOV)
+
+corner.CornerRadius=UDim.new(1,0)
+
+local stroke=Instance.new("UIStroke",FOV)
+
+stroke.Color=Color3.fromRGB(0,255,0)
+
+stroke.Thickness=2
+
+local function createESP(p)
+
+ if p==LP then return end
+
+ local c=p.Character
+
+ if not c then return end
+
+ local h=c:FindFirstChild("WilfredoESP")
+
+ if not h then
+
+  h=Instance.new("Highlight",c)
+
+  h.Name="WilfredoESP"
+
+  h.FillTransparency=.85
+
+  h.OutlineColor=Color3.fromRGB(0,255,0)
+
+  local bill=Instance.new("BillboardGui",c)
+
+  bill.Name="WilfredoInfo"
+
+  bill.Size=UDim2.fromOffset(180,60)
+
+  bill.StudsOffset=Vector3.new(0,3,0)
+
+  bill.AlwaysOnTop=true
+
+  local txt=Instance.new("TextLabel",bill)
+
+  txt.Name="Info"
+
+  txt.Size=UDim2.fromScale(1,1)
+
+  txt.BackgroundTransparency=1
+
+  txt.TextColor3=Color3.new(1,1,1)
+
+  txt.TextStrokeTransparency=0
+
+  txt.TextSize=13
+
+ end
+
+ h.Enabled=CFG.ESP
+
+ local bill=c:FindFirstChild("WilfredoInfo")
+
+ if bill then
+
+  local txt=bill:FindFirstChild("Info")
+
+  local tool=c:FindFirstChildOfClass("Tool")
+
+  local weapon=tool and tool.Name or "Sin arma"
+
+  local rarity=tool and tool:GetAttribute("Rarity") or "Común"
+
+  txt.Text=p.Name.."\n"..weapon.." ["..tostring(rarity).."]"
+
+  bill.Enabled=CFG.ESP
+
+ end
+
+end
+
+local function closest()
+
+ local best=nil
+
+ local dist=CFG.FOV
+
+ for _,p in ipairs(Players:GetPlayers()) do
+
+  if p~=LP and p.Character then
+
+   local head=p.Character:FindFirstChild("Head")
+
+   local hum=p.Character:FindFirstChildOfClass("Humanoid")
+
+   if head and hum and hum.Health>0 then
+
+    local pos,on=Cam:WorldToViewportPoint(head.Position)
+
+    if on then
+
+     local d=(Vector2.new(pos.X,pos.Y)-Cam.ViewportSize/2).Magnitude
+
+     if d<dist then
+
+      dist=d
+
+      best=head
+
+     end
+
+    end
+
+   end
+
+  end
+
+ end
+
+ return best
+
+end
+
+UIS.JumpRequest:Connect(function()
+
+ if CFG.InfJump then
+
+  local c=LP.Character
+
+  local h=c and c:FindFirstChildOfClass("Humanoid")
+
+  if h then
+
+   h:ChangeState(Enum.HumanoidStateType.Jumping)
+
+  end
+
+ end
+
+end)
+
+UIS.InputBegan:Connect(function(i,g)
+
+ if g then return end
+
+ if i.KeyCode==Enum.KeyCode.F then
+
+  frame.Visible=not frame.Visible
+
+  open.Visible=not frame.Visible
+
+ end
+
+end)
+
+RunService.RenderStepped:Connect(function()
+
+ local c=LP.Character
+
+ local hum=c and c:FindFirstChildOfClass("Humanoid")
+
+ if hum then
+
+  hum.WalkSpeed=CFG.Speed
+
+  if CFG.Noclip then
+
+   for _,v in ipairs(c:GetDescendants()) do
+
+    if v:IsA("BasePart") then
+
+     v.CanCollide=false
+
+    end
+
+   end
+
+  end
+
+ end
+
+ FOV.Size=UDim2.fromOffset(CFG.FOV*2,CFG.FOV*2)
+
+ FOV.Visible=CFG.Aim
+
+ if CFG.Aim then
+
+  local target=closest()
+
+  if target then
+
+   Cam.CFrame=CFrame.lookAt(Cam.CFrame.Position,target.Position)
+
+  end
+
+ end
+
+ for _,p in ipairs(Players:GetPlayers()) do
+
+  createESP(p)
+
+ end
+
+end)
